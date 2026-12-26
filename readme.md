@@ -13,6 +13,17 @@ The add-on is currently experimental given some bugs.
 
 ---
 
+## Back up your rules
+
+Choose **Download backup of all saved rules** in the toolbar popup to save
+`custom-style-manager-backup.json`. Apply any pending edits first. The file
+includes all saved hostnames, so keep it private.
+
+Each hostname maps to an object with `content` (CSS selectors and declarations)
+and `information` (the saved author, creation date, update date and votes).
+The popup reports skipped entries if a saved record cannot be read. Creating
+a backup leaves your synced rules unchanged.
+
 ## Email
 
 custom_style_manager@outlook.com 

@@ -52,7 +52,7 @@ body {
 
 #popup-viewport {
 	width: 370px;
-	height: 400px;
+	min-height: 400px;
 }
 
 #hostname-container {
@@ -97,4 +97,15 @@ body {
 
 #apply-button {
 	background-color: #8EFF68;
+}
+
+#backup-button {
+	padding: 8px;
+	cursor: pointer;
+}
+
+#backup-status {
+	text-align: center;
+	font-size: 14px;
+	margin-top: 4px;
 }

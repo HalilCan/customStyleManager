@@ -478,4 +478,57 @@ function getTabUrl() {
 
 //////////////////////////////////
 
+function isRuleObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// Sync stores one JSON string per hostname. Decode the records so the backup
+// can be read as a single JSON document without a second parsing step.
+async function downloadBackup() {
+  const status = document.getElementById("backup-status");
+  const button = document.getElementById("backup-button");
+  button.disabled = true;
+  status.textContent = "Reading saved rules…";
+
+  try {
+    const saved = await browser.storage.sync.get(null);
+    const rules = Object.create(null);
+    let skipped = 0;
+
+    for (const [host, value] of Object.entries(saved)) {
+      try {
+        const record = JSON.parse(value);
+        if (!record || !isRuleObject(record.content) || !isRuleObject(record.information)) {
+          skipped++;
+          continue;
+        }
+        rules[host] = record;
+      } catch (error) {
+        skipped++;
+      }
+    }
+
+    const count = Object.keys(rules).length;
+    const notice = skipped ? ` Invalid entries skipped: ${skipped}.` : "";
+    if (!count) {
+      status.textContent = "No saved rules to back up." + notice;
+      return;
+    }
+
+    const blob = new Blob([JSON.stringify(rules, null, 2)], {type: "application/json"});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "custom-style-manager-backup.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    status.textContent = `Backup started for ${count} ${count === 1 ? "site" : "sites"}.` + notice;
+  } catch (error) {
+    status.textContent = "Could not create the backup. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById("backup-button").addEventListener("click", downloadBackup);
+
 window.onload = getTabUrl;
